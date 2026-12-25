@@ -1,25 +1,26 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en"> 
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Movie Browser</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <title>CineVault - Your Ultimate Movie Database</title>
+    <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-  <header>
-    <h1>Movie Browser</h1>
-    <div class="controls">
-      <input type="search" id="search" placeholder="Search by title or director" aria-label="Search movies">
-      <select id="genre" aria-label="Filter by genre">
-        <option value="">All genres</option>
-      </select>
+    <div class="topnav">
+        <a class="active" href="#">CineVault</a>
+        <div class="search-container">   
+            <form role="search" id="form">
+                <input type="search" id="query" name="q" placeholder="Search for movies...">
+            </form> 
+        </div>
     </div>
-  </header>
-  <main>
-    <p id="count" aria-live="polite"></p>
-    <div id="movies"></div>
-  </main>
-  <script src="script.js"></script>
+
+    <div style="padding-left: 16px;"></div>
+
+    <!-- Moved outside .topnav and changed id to match JS -->
+    <section id="section"></section>
+
+    <script src="script.js"></script>
 </body>
 </html>

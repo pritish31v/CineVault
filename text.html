@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>CineVault Test</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: Arial, sans-serif; background-color: #131720; color: white; }
+        .topnav { overflow: hidden; padding: 10px 20px; background: #131720; }
+        .topnav a { float: left; color: #fff; padding: 14px 16px; text-decoration: none; font-size: 17px; text-transform: uppercase; }
+        .search-container { float: right; margin-top: 8px; }
+        form { background-color: #3b3f49; display: flex; width: 300px; height: 40px; border-radius: 11px; align-items: center; }
+        input { all: unset; font: 15px system-ui; color: white; width: 100%; padding: 6px 12px; }
+        .column { float: left; width: 25%; padding: 10px; }
+        .card { background-color: #151f30; padding: 15px; border-radius: 15px; text-align: center; }
+        .thumbnail { width: 100%; height: 350px; object-fit: cover; border-radius: 10px; }
+        #status { text-align: center; padding: 20px; color: #ffcc00; font-size: 18px; }
+    </style>
+</head>
+<body>
+
+    <div class="topnav">
+        <a href="#">CineVault</a>
+        <div class="search-container">
+            <form id="form">
+                <input type="search" id="query" placeholder="Search for movies...">
+            </form>
+        </div>
+    </div>
+
+    <div id="status">Loading movies...</div>
+    <section id="section"></section>
+
+    <script>
+        const APILINK = "https://api.themoviedb.org/3/discover/movie?sort_by=popularity.desc&api_key=6c0893438ac3be233f364312e1b28d7c&page=1";
+        const IMGPATH = "https://image.tmdb.org/t/p/w1280";
+        const SEARCHAPI = "https://api.themoviedb.org/3/search/movie?api_key=6c0893438ac3be233f364312e1b28d7c&query=";
+
+        const main = document.getElementById("section");
+        const statusEl = document.getElementById("status");
+        const form = document.getElementById("form");
+        const search = document.getElementById("query");
+
+        returnMovies(APILINK);
+
+        function returnMovies(url) {
+            statusEl.textContent = "Fetching from TMDB API...";
+            fetch(url)
+                .then(res => {
+                    if (!res.ok) throw new Error("HTTP error " + res.status);
+                    return res.json();
+                })
+                .then(data => {
+                    statusEl.textContent = ""; // Clear status on success
+                    main.innerHTML = "";
+                    data.results.forEach(movie => {
+                        const div_column = document.createElement('div');
+                        div_column.className = 'column';
+
+                        const div_card = document.createElement('div');
+                        div_card.className = 'card';
+
+                        const image = document.createElement('img');
+                        image.className = 'thumbnail';
+                        image.alt = movie.title;
+                        image.src = movie.poster_path 
+                            ? IMGPATH + movie.poster_path 
+                            : "https://via.placeholder.com/300x350?text=No+Image";
+
+                        const title = document.createElement('h3');
+                        title.textContent = movie.title;
+
+                        div_card.appendChild(image);
+                        div_card.appendChild(title);
+                        div_column.appendChild(div_card);
+                        main.appendChild(div_column);
+                    });
+                })
+                .catch(err => {
+                    statusEl.textContent = "Failed to load movies: " + err.message + " (If this says Failed to fetch, your network/ISP is likely blocking api.themoviedb.org)";
+                });
+        }
+
+        form.addEventListener("submit", (e) => {
+            e.preventDefault();
+            const searchTerm = search.value;
+            if (searchTerm) {
+                returnMovies(SEARCHAPI + encodeURIComponent(searchTerm));
+                search.value = "";
+            }
+        });
+    </script>
+</body>
+</html>
